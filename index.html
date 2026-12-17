@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>IT340 drill</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#0e1014;color:#e9eaee;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;display:flex;align-items:center;justify-content:center;-webkit-font-smoothing:antialiased}
+#top{position:fixed;top:0;left:0;height:2px;background:#e9eaee;opacity:.6;transition:width .4s}
+.w{width:min(680px,90vw);margin-top:-6vh}
+#q{font-size:34px;font-weight:700;line-height:1.15;letter-spacing:-.3px;margin:0 0 16px;color:#fff}
+#a{font-size:22px;color:#4b5160;margin:0 0 22px;line-height:1.35}
+#a b{color:#e9eaee;font-weight:400}
+#i{width:100%;font:22px "Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#fff;caret-color:#fff;background:#161920;padding:14px 16px;border:1.5px solid #262a33;border-radius:10px;outline:none;transition:border-color .15s,background .2s}
+#i:focus{border-color:#4b5160}
+#i.ok{border-color:#3fb950}
+#i.bad{border-color:#f85149;background:#1c1416}
+#i.hit{background:#13261a;border-color:#3fb950}
+#t{cursor:pointer}#t:hover{color:#9aa0ab}
+#c{margin-top:16px;font-size:13px;color:#5b6170;display:flex;justify-content:space-between;align-items:center}
+#n{display:flex;gap:6px}
+#n i{width:9px;height:9px;border-radius:50%;background:#262a33;transition:background .2s,transform .2s}
+#n i.on{background:#3fb950}
+::selection{background:#2d3442}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+<div id="top"></div>
+<div class="w">
+  <p id="q"></p>
+  <p id="a"></p>
+  <input id="i" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the answer">
+  <div id="c"><span id="n"></span><span id="t"></span></div>
+</div>
+<script>
+{
+const D=[
+[
+"Process lifecycle (4 main stages)",
+"Created, ready, running, terminated"
+],
+[
+"Process stage: resources reserved, waiting for the CPU",
+"Ready"
+],
+[
+"Process stage: paused waiting for input or another process",
+"Waiting"
+],
+[
+"Process stage: interrupted gracefully, resources not freed yet",
+"Stopped"
+],
+[
+"Process stage: finished, resources freed",
+"Terminated"
+],
+[
+"Background process",
+"Hidden, does not lock the terminal"
+],
+[
+"Foreground process",
+"Visible, locks the terminal until done"
+],
+[
+"Find a process's PID",
+"ps aux"
+],
+[
+"kill -15",
+"Graceful stop, saves files, frees memory slowly"
+],
+[
+"kill -9",
+"Force stop, memory freed immediately"
+],
+[
+"Risk of overusing kill -9",
+"Corrupted files"
+],
+[
+"systemctl is short for",
+"System control"
+],
+[
+"Purpose of systemctl",
+"Start, stop, and manage services"
+],
+[
+"Service won't start: first step",
+"Read the logs with journalctl"
+],
+[
+"Troubleshooting last resort",
+"Restart the machine"
+],
+[
+"Solutions architecture",
+"Designing networks to meet business objectives"
+],
+[
+"3 types of architecture",
+"Full-stack, containerized, serverless"
+],
+[
+"Full-stack is focused on",
+"IaaS"
+],
+[
+"Containerized is focused on",
+"PaaS"
+],
+[
+"Serverless is focused on",
+"FaaS"
+],
+[
+"Full-stack tiers are separated by",
+"Visibility and subnet"
+],
+[
+"Serverless uses",
+"Microservices, one function per step"
+],
+[
+"Lowest operational effort",
+"Serverless"
+],
+[
+"Serverless cost model",
+"Pay per invocation"
+],
+[
+"3-tier VM cost model",
+"Pay per hour per instance"
+],
+[
+"LAMP stack",
+"Linux, Apache, MySQL, PHP"
+],
+[
+"Front-end allows traffic on ports",
+"443 and 80"
+],
+[
+"DMZ",
+"Public zone that filters requests to the back-end"
+],
+[
+"3 ways to build a DMZ",
+"Proxy, honeypot, load balancer"
+],
+[
+"Honeypot",
+"Decoy server meant to be attacked"
+],
+[
+"Load balancer",
+"Distributes requests across servers"
+],
+[
+"Back-end",
+"Private: business logic, auth, data"
+],
+[
+"Who can reach the back-end",
+"Only the front-end and internal machines"
+],
+[
+"Only component allowed to reach the database",
+"Back-end"
+],
+[
+"Message queue",
+"Producer, queue, consumer"
+],
+[
+"Repeated queue failures go to",
+"Dead-letter queue"
+],
+[
+"API",
+"Protocols that let apps exchange data"
+],
+[
+"API response format",
+"HTML or JSON"
+],
+[
+"Terminal tool to make API requests",
+"cURL"
+],
+[
+"SQL database",
+"Structured rows and columns"
+],
+[
+"SQL is best for",
+"Financial and inventory"
+],
+[
+"NoSQL database",
+"Flexible JSON documents"
+],
+[
+"NoSQL is best for",
+"Profiles, gaming, real-time data"
+],
+[
+"Logging ensures",
+"Accountability and non-repudiation"
+],
+[
+"Why full-stack parts run on separate machines",
+"Isolation, visibility, scalability"
+],
+[
+"Why a centralized logging server",
+"Keeps logs of downed machines"
+],
+[
+"Service on a front-end machine",
+"Apache or Nginx"
+],
+[
+"Password in the login request is",
+"Hashed"
+],
+[
+"Final login flow step",
+"Logs sent to the logging server"
+],
+[
+"Network",
+"Interconnected computers that share data"
+],
+[
+"Peer-to-peer",
+"Equals connect directly, very insecure"
+],
+[
+"Client-server",
+"Client requests, server responds"
+],
+[
+"IPv4 address size",
+"32 bits, 4 octets"
+],
+[
+"Octet",
+"8 bits, values 0 to 255"
+],
+[
+"Subnet mask",
+"Separates network ID and host ID"
+],
+[
+"IPv6 address",
+"8 groups of 4 hex digits"
+],
+[
+"Replace repeated zeros in IPv6",
+"Double colon, only once"
+],
+[
+"IPv6 LAN prefix",
+"FE80::/64"
+],
+[
+"IPv4 loopback",
+"127.0.0.1"
+],
+[
+"IPv6 loopback",
+"::1"
+],
+[
+"Private class A range",
+"10.0.0.0/8"
+],
+[
+"Private class B range",
+"172.16.0.0/12"
+],
+[
+"Private class C range",
+"192.168.0.0/16"
+],
+[
+"Static IP",
+"Entered manually in a YAML file"
+],
+[
+"DHCP",
+"Server leases IPs automatically"
+],
+[
+"Router",
+"Directs traffic between networks by IP"
+],
+[
+"Gateway",
+"Network's entry and exit point"
+],
+[
+"Gateway's usual address",
+"First usable, x.x.x.1"
+],
+[
+"Router picks the route with",
+"Longest matching prefix"
+],
+[
+"No route matches",
+"Send to default gateway"
+],
+[
+"Netplan file location",
+"/etc/netplan/"
+],
+[
+"Netplan format",
+"YAML, indent with 2 spaces"
+],
+[
+"Which netplan file wins",
+"Highest number"
+],
+[
+"Bridged mode",
+"VM gets its own IP from the router"
+],
+[
+"Bridged mode downside",
+"Ruins VM isolation"
+],
+[
+"NAT mode",
+"VM keeps private IP, uses host's IP"
+],
+[
+"Host-only mode",
+"Private LAN only, no internet"
+],
+[
+"Default hypervisor mode",
+"NAT"
+],
+[
+"Most secure adapter for a private back-end",
+"Host-only"
+],
+[
+"SSH port",
+"22"
+],
+[
+"FTP ports",
+"20 and 21"
+],
+[
+"HTTP port",
+"80"
+],
+[
+"HTTPS port",
+"443"
+],
+[
+"DNS port",
+"53"
+],
+[
+"RDP port",
+"3389"
+],
+[
+"MySQL port",
+"3306"
+],
+[
+"PostgreSQL port",
+"5432"
+],
+[
+"MongoDB port",
+"27017"
+],
+[
+"Node.js port",
+"3000"
+],
+[
+"SSH",
+"Encrypted text remote login"
+],
+[
+"Never use for remote access",
+"Telnet"
+],
+[
+"SSH settings file",
+"~/.ssh/config"
+],
+[
+"SSH setting to turn off",
+"PermitRootLogin"
+],
+[
+"SSH key algorithms",
+"RSA, Ed25519"
+],
+[
+"Where public keys are stored",
+"~/.ssh/authorized_keys"
+],
+[
+"Default deny firewall",
+"Whitelist"
+],
+[
+"Default allow firewall",
+"Blacklist"
+],
+[
+"ufw is a front-end for",
+"iptables"
+],
+[
+"VPN",
+"Encrypted tunnel between two points"
+],
+[
+"2 types of VPN",
+"Site-to-site, remote access"
+],
+[
+"InfoSec",
+"Protecting info from unauthorized access"
+],
+[
+"CIA triad",
+"Confidentiality, integrity, availability"
+],
+[
+"Confidentiality is enforced by",
+"Passwords, MFA, encryption"
+],
+[
+"Integrity is enforced by",
+"Hashes, certificates, logs"
+],
+[
+"Availability is enforced by",
+"Backups and redundancy"
+],
+[
+"Perfect solution fallacy",
+"No 100 percent security"
+],
+[
+"Vulnerability",
+"Weakness that can be exploited"
+],
+[
+"Asset",
+"What we protect"
+],
+[
+"Threat",
+"Vulnerability being exploited"
+],
+[
+"Risk formula",
+"Probability times value"
+],
+[
+"4 ways to manage risk",
+"Accept, transfer, mitigate, fix"
+],
+[
+"Most valuable and most vulnerable asset",
+"People"
+],
+[
+"3 types of threats",
+"Intentional, accidental, environmental"
+],
+[
+"3 types of vulnerabilities",
+"Technological, configuration, human"
+],
+[
+"4 types of controls",
+"Preventive, detective, corrective, deterrent"
+],
+[
+"Preventive control examples",
+"Firewalls, MFA"
+],
+[
+"Detective control examples",
+"IDS, log monitoring"
+],
+[
+"Corrective control examples",
+"Backups, patching"
+],
+[
+"Deterrent control examples",
+"Policies, bans"
+],
+[
+"IoC",
+"Indicators of compromise"
+],
+[
+"Antivirus steps",
+"Prevent, detect, quarantine, remove"
+],
+[
+"Antivirus identifies malware by its",
+"Hash"
+],
+[
+"Injection attack",
+"Code in a front-end field runs in back-end"
+],
+[
+"Stop injection attacks",
+"Input sanitization"
+],
+[
+"Social engineering",
+"Human psychology as an attack vector"
+],
+[
+"Phishing",
+"Tricking someone into giving credentials"
+],
+[
+"Spear-phishing",
+"Targets a specific person"
+],
+[
+"Phishing warning signs",
+"Urgency and time pressure"
+],
+[
+"Firewalls defend layers",
+"3 and 4"
+],
+[
+"Automated log monitoring",
+"SIEM"
+],
+[
+"Project management",
+"Applying skills to meet project requirements"
+],
+[
+"SDLC stages",
+"Planning, design, implementation, testing, deployment, maintenance"
+],
+[
+"Predictive methods",
+"Waterfall, V-shaped"
+],
+[
+"Adaptive methods",
+"Agile, Scrum, Kanban"
+],
+[
+"Hybrid methods",
+"Lean, Six Sigma"
+],
+[
+"Waterfall",
+"Linear, scope fixed up front"
+],
+[
+"Agile",
+"Iterative, scope changes as you go"
+],
+[
+"Agile's main risk",
+"Scope creep"
+],
+[
+"Sprint",
+"Time-boxed iteration, 2 to 4 weeks"
+],
+[
+"Kanban",
+"Visual board of task cards"
+],
+[
+"Jira",
+"Tickets for large teams"
+],
+[
+"Trello",
+"Kanban for teams under 10"
+],
+[
+"Confluence",
+"Company docs and wiki"
+],
+[
+"DevOps",
+"Merges development and operations"
+],
+[
+"3 DevOps principles",
+"Shared ownership, automation, rapid feedback"
+],
+[
+"Continuous integration",
+"Constantly build and test shared code"
+],
+[
+"Continuous delivery",
+"Ship code to environments, rollback if needed"
+],
+[
+"Deployment environments in order",
+"Dev, test, pre-prod, production"
+],
+[
+"Why use pre-prod",
+"Mirrors prod to catch bugs first"
+],
+[
+"Command: list every running process",
+"ps aux"
+],
+[
+"Command: find processes owned by user bob",
+"ps aux | grep bob"
+],
+[
+"Command: gracefully stop process 1234",
+"kill -15 1234"
+],
+[
+"Command: force kill process 1234",
+"kill -9 1234"
+],
+[
+"Command: restart the apache2 service",
+"sudo systemctl restart apache2"
+],
+[
+"Command: start the apache2 service",
+"sudo systemctl start apache2"
+],
+[
+"Command: stop the apache2 service",
+"sudo systemctl stop apache2"
+],
+[
+"Command: check the status of the apache2 service",
+"systemctl status apache2"
+],
+[
+"Command: read the logs for the apache2 service",
+"journalctl -u apache2"
+],
+[
+"Command: show network interfaces and ips",
+"ip addr show"
+],
+[
+"Command: show the route table",
+"ip route"
+],
+[
+"Command: show interface status",
+"ip link"
+],
+[
+"Command: bring interface eth0 up",
+"sudo ip link set eth0 up"
+],
+[
+"Command: bring interface eth0 down",
+"sudo ip link set eth0 down"
+],
+[
+"Command: test the loopback address",
+"ping 127.0.0.1"
+],
+[
+"Command: send test packets to 8.8.8.8",
+"ping 8.8.8.8"
+],
+[
+"Command: show the hops to google.com",
+"traceroute google.com"
+],
+[
+"Command: error-check the netplan",
+"sudo netplan generate"
+],
+[
+"Command: test the netplan, revert if it fails",
+"sudo netplan try"
+],
+[
+"Command: apply the netplan permanently",
+"sudo netplan apply"
+],
+[
+"Command: install the ssh server",
+"sudo apt install openssh-server"
+],
+[
+"Command: ssh into 10.0.0.5 as admin",
+"ssh admin@10.0.0.5"
+],
+[
+"Command: copy notes.txt to admin@10.0.0.5 in /home/admin",
+"scp notes.txt admin@10.0.0.5:/home/admin"
+],
+[
+"Command: generate an ssh key pair",
+"ssh-keygen"
+],
+[
+"Command: copy your public key to admin@10.0.0.5",
+"ssh-copy-id admin@10.0.0.5"
+],
+[
+"Command: check the firewall status",
+"sudo ufw status"
+],
+[
+"Command: turn the firewall on",
+"sudo ufw enable"
+],
+[
+"Command: turn the firewall off",
+"sudo ufw disable"
+],
+[
+"Command: allow ssh by service name",
+"sudo ufw allow ssh"
+],
+[
+"Command: allow port 22 over tcp",
+"sudo ufw allow 22/tcp"
+],
+[
+"Command: delete the allow 22/tcp rule",
+"sudo ufw delete allow 22/tcp"
+],
+[
+"Command: block port 22 over tcp",
+"sudo ufw deny 22/tcp"
+],
+[
+"Command: allow mysql only from 10.0.0.20",
+"sudo ufw allow from 10.0.0.20 to any port 3306"
+],
+[
+"Ford Pinto risk: fix it",
+"Recall the car"
+],
+[
+"Ford Pinto risk: mitigate it",
+"Replace the tanks"
+],
+[
+"Worst ufw hole in Quiz 5",
+"Port 22 open to anyone"
+],
+[
+"3306 open to a whole subnet breaks",
+"Least privilege"
+],
+[
+"What ufw filters",
+"Layer 3 and 4 traffic"
+],
+[
+"Jira team size",
+"10 to 100,000"
+],
+[
+"192.168.38.115/16 is",
+"Private"
+],
+[
+"192.168.38.115/16 network ID",
+"192.168"
+],
+[
+"192.168.38.115/16 usable range",
+"192.168.0.1 to 192.168.255.254"
+],
+[
+"Linux name for kill -15",
+"SIGTERM"
+],
+[
+"Linux name for kill -9",
+"SIGKILL"
+],
+[
+"Host-only downside",
+"No updates"
+],
+[
+"NAT and host-only hybrid",
+"NAT only for updates"
+],
+[
+"Loopback reply does not prove",
+"Adapter, DHCP or internet work"
+],
+[
+"Cybersecurity",
+"Virtual protection only"
+],
+[
+"Containerized: back-end hidden behind",
+"API"
+],
+[
+"Serverless server is",
+"Implicit"
+],
+[
+"3-tier VMs cold starts",
+"None"
+],
+[
+"Queue trade-off",
+"Decoupling but delayed results"
+],
+[
+"Back-end session key expires on",
+"Inactivity or sign out"
+]
+];
+const GOAL=10,K="it340.drill";
+// fixed order: card numbers are the same on every device
+const ORDER=[117,63,79,200,18,176,129,182,78,134,146,59,74,92,72,193,110,85,111,139,198,113,172,48,47,100,188,25,21,132,173,152,137,88,71,1,136,184,142,192,191,199,171,97,161,164,93,60,84,35,181,81,91,153,9,16,90,69,118,115,156,10,55,75,64,127,104,169,46,103,61,196,112,114,165,99,7,13,128,96,149,22,105,29,67,73,131,190,43,28,83,15,27,168,175,123,54,119,4,101,157,3,98,201,166,19,41,106,33,177,31,158,186,144,51,86,174,94,53,23,151,167,159,5,130,57,50,120,20,126,155,108,12,95,154,183,89,160,17,87,107,0,121,44,26,180,189,162,185,124,52,150,178,163,62,14,36,170,195,197,38,148,109,40,66,77,37,122,58,187,49,34,82,125,42,11,6,8,2,141,68,194,32,116,143,39,76,65,140,133,179,56,80,45,70,145,30,138,135,24,147,102];
+let s={p:0,n:0};try{Object.assign(s,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+s.o=ORDER;
+const $=x=>document.getElementById(x),q=$("q"),a=$("a"),i=$("i"),n=$("n"),t=$("t"),top=$("top");
+// only letters and digits count: spaces, commas, hyphens, apostrophes and capitals never matter
+const norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,"");
+const esc=x=>x.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const card=()=>D[s.o[s.p]];
+function save(){try{localStorage.setItem(K,JSON.stringify({p:s.p,n:s.n}))}catch(e){}}
+function next(step){s.n=0;s.p+=step;if(s.p>=D.length)s.p=0;if(s.p<0)s.p=D.length-1}
+function show(){q.textContent=card()[0];i.value="";paint();n.innerHTML=Array.from({length:GOAL},(_,x)=>"<i"+(x<s.n?' class="on"':"")+"></i>").join("");n.title=s.n+" of "+GOAL;t.textContent=(s.p+1)+" of "+D.length+" · click to jump · Esc skip";top.style.width=(s.p/D.length*100)+"%";i.focus()}
+function paint(){const ans=card()[1],v=norm(i.value),full=norm(ans);let k=0;while(k<v.length&&v[k]===full[k])k++;
+ let c=0,cut=0;if(k>0)for(let j=0;j<ans.length;j++){if(/[a-z0-9]/i.test(ans[j])&&++c===k){cut=j+1;break}}
+ a.innerHTML="<b>"+esc(ans.slice(0,cut))+"</b>"+esc(ans.slice(cut));
+ i.className=!v?"":(k===v.length?"ok":"bad")}
+let fl;
+i.addEventListener("input",()=>{if(norm(i.value)!==norm(card()[1])){paint();return}s.n++;if(s.n>=GOAL)next(1);save();show();i.classList.add("hit");clearTimeout(fl);fl=setTimeout(()=>i.classList.remove("hit"),250)});
+i.addEventListener("keydown",e=>{if(e.key==="Escape"){next(e.shiftKey?-1:1);save();show()}});
+t.addEventListener("click",e=>{e.stopPropagation();const v=parseInt(prompt("Go to card number (1-"+D.length+"):",s.p+1),10);if(v>=1&&v<=D.length){s.p=v-1;s.n=0;save()}show()});
+document.addEventListener("click",()=>i.focus());
+show();
+}
+</script>
+</body></html>
